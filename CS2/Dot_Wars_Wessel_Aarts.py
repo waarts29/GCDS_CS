@@ -1,31 +1,110 @@
+"""
+Name: W. Aarts
+Description:  Battleships game in form of dots, no bugs known.
+Bonus: Sound player
+Date: 11/29/26
+Log: 11/1/2026 Initial version
+    finalized day before testing: 11/29/26
+     
+     Repairs:
+"""
+
+
+
+import os
+os.environ["PYGAME_HIDE_SUPPORT_PROMPT"] = "1"   # hides pygame hello message
 import random
-#🚢  ships for User
-#💥 hit ships for both machine and user\
-#💧 if miss
-# 
-# use hit in fireshot and get shot and ny shooting tso it connects
+import pygame
+
+pygame.init()
+pygame.mixer.init()
+
+
+HIT_SOUND = "explosion_x.wav"
+MISS_SOUND = "splash2.wav"
+SHOT_SOUND = "gunshot_echo.wav"
+
+numdots = 5                                      
+turns = 10
+user_board = [[" "] * 5 for i in range(5)]       # my ships
+machine_board = [[" "] * 5 for i in range(5)]    # computer's ships, hidden when printed
+
+
+def play_sound(file):
+    """
+    Description: Pplays a sound and waits 1 second.
+    Parameters: file, the sound file name
+    Returns: 
+    """
+    if file == "":
+        return
+    sfx = pygame.mixer.Sound(file)
+    sfx.set_volume(0.7)
+    sfx.play()
+    pygame.time.delay(1000)
+
+
+def play_sound_hit():
+    """
+    Description: Plays the hit sound.
+    Parameters: none
+    Returns: 
+    """
+    play_sound(HIT_SOUND)
+
+
+def play_sound_miss():
+    """
+    Description: Plays the miss sound.
+    Parameters: none
+    Returns: 
+    """
+    play_sound(MISS_SOUND)
+
+
+def play_sound_shot():
+    """
+    Description: Plays the gunshot sound.
+    Parameters: none
+    Returns: 
+    """
+    play_sound(SHOT_SOUND)
+
 
 def print_board(board, revealdots=False):
+    """
+    Description: Prints the board. Hides ships unless revealdots is True.
+    Parameters: board, revealdots
+    Returns: 
+    """
     print("   1   2   3   4   5")
     for i in range(len(board)):
         row = []
         for cell in board[i]:
-            if cell == "S" and not revealdots:
+            if cell == "S" and not revealdots:   # hide ships
                 cell = " "
             row.append(f" {cell} ")
         print(f"{i+1} " + "|".join(row))
-        if i < len(board) - 1:
+        if i < len(board) - 1:                   # no line after last row
             print("  ---|---|---|---|---")
-            #add hits and misses
-print(print_board)
+
 
 def is_valid_cell(move):
-    # only for two lketter thingy
+    """
+    Description: Checks if the input is 2 digits from 1 to 5 or if input fits into correct row or col.
+    Parameters: move what the user typed
+    Returns: True or false
+    """
     return len(move) == 2 and move[0] in "12345" and move[1] in "12345"
 
 
 def placedots_machine(board, numdots, cell):
-    dots = [cell] * numdots + [" "] * (25 - numdots)
+    """
+    Description: Places the computer's ships randomly.
+    Parameters: board, numdots, cell
+    Returns: \
+    """
+    dots = [cell] * numdots + [" "] * (25 - numdots)   # ships + empty spots
     random.shuffle(dots)
     M = 0
     for i in range(5):
@@ -35,28 +114,162 @@ def placedots_machine(board, numdots, cell):
 
 
 def placedots_user(board, numdots, cell):
+    """
+    Description: Lets the user place their ships.
+    Parameters: board, numdots, cell
+    Returns: 
+    """
     placed = 0
     while placed < numdots:
         print_board(board, True)
-        move = input(f"Place ship {placed + 1} of {numdots} (row then column, like 23): ")
-
+        move = input(f"Place ship {placed + 1} of {numdots} (like 23): ")
         if not is_valid_cell(move):
             print("Invalid spot, try again.")
             continue
-
-        row = int(move[0]) - 1
+        row = int(move[0]) - 1                   # -1 because lists start at 0
         col = int(move[1]) - 1
-
         if board[row][col] == cell:
             print("You already have a ship there.")
             continue
-
         board[row][col] = cell
         placed = placed + 1
 
-    print_board(board, True)
 
-#def get_shot(row, col):
+def get_shot(board):
+    """
+    Description: Asks the user where to shoot.
+    Parameters: board, the computer's board
+    Returns: row, col
+    """
+    while True:
+        move = input("Where do you want to shoot (like 23)? ")
+        if not is_valid_cell(move):
+            print("Invalid spot, try again.")
+            continue
+        row = int(move[0]) - 1
+        col = int(move[1]) - 1
+        if board[row][col] in ("💥", "💧"):
+            print("You already shot there.")
+            continue
+        return row, col
 
 
+def machine_shot(board):
+    """
+    Description: Picks a random spot the computer hasn't shot yet.
+    Parameters: board, the user's board
+    Returns: row, col
+    """
+    while True:
+        row = random.randint(0, 4)
+        col = random.randint(0, 4)
+        if board[row][col] not in ("💥", "💧"):
+            return row, col
 
+
+def fire_shot(board, row, col):
+    """
+    Description: Shoots aspot and marks it hit or miss.
+    Parameters: board, row, col
+    Returns: "hit" or "miss"
+    """
+    play_sound_shot()
+    if board[row][col] == "S":
+        board[row][col] = "💥"
+        return "hit"
+    else:
+        board[row][col] = "💧"
+        return "miss"
+
+
+def report_result(result):
+    """
+    Description Prints hit or miss and plays the sound.
+    Parameters: result
+    Returns: 
+    """
+    if result == "hit":
+        print("HIT!!!!!! 💥")
+        play_sound_hit()
+    else:
+        print("MISS!!! 💧")
+        play_sound_miss()
+
+
+def show_boards(turns):
+    """
+    Description: Shows both boards and turns left.
+    Parameters: turns
+    Returns
+    """
+    print("YOUR BOARD:")
+    print_board(user_board, True)
+    print("COMPUTER'S BOARD:")
+    print_board(machine_board)
+    print(f"Turns left: {turns}")
+
+
+def player_turn():
+    """
+    Description: The user's turn.
+    Parameters: none
+    Returns: 1 if hit, 0 if miss
+    """
+    row, col = get_shot(machine_board)
+    result = fire_shot(machine_board, row, col)
+    print("You:", end=" ")                       # keeps result on same line
+    report_result(result)
+    return 1 if result == "hit" else 0
+
+
+def machine_turn():
+    """
+    Description: The computer's turn.
+    Parameters: none
+    Returns: 1 if hit, 0 if miss
+    """
+    row, col = machine_shot(user_board)
+    result = fire_shot(user_board, row, col)
+    print(f"Computer shot {row+1}{col+1}:", end=" ")
+    report_result(result)
+    return 1 if result == "hit" else 0
+
+
+def is_game_over(turns, user_hits, machine_hits):
+    """
+    Description: Checks if someone won or turns ran out.
+    Parameters: turns, user_hits, machine_hits
+    Returns: True or False
+    """
+    return user_hits == numdots or machine_hits == numdots or turns == 0
+
+
+def end_game(user_hits, machine_hits):
+    """
+    Description: Shows the computer's ships and who won.
+    Parameters: user_hits, machine_hits
+    Returns
+    """
+    print("Computer's dots were here:")
+    print_board(machine_board, True)
+    if user_hits == numdots:
+        print("YOU WIN! 💥")
+    elif machine_hits == numdots:
+        print("THE COMPUTER WINS! 💥")
+    else:
+        print(f"Out of turns! You hit {user_hits}, computer hit {machine_hits}")
+
+
+# main game
+placedots_user(user_board, numdots, "S")
+placedots_machine(machine_board, numdots, "S")
+user_hits = 0
+machine_hits = 0
+while not is_game_over(turns, user_hits, machine_hits):
+    show_boards(turns)
+    user_hits += player_turn()
+    if user_hits == numdots:                     # stop so computer doesn't shoot after you win
+        break
+    machine_hits += machine_turn()
+    turns -= 1
+end_game(user_hits, machine_hits)
