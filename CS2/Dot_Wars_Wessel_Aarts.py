@@ -1,6 +1,7 @@
 """
 Name: W. Aarts
-Description:  Battleships game in form of dots, dots are hidden in a 5x5 grid. User plays against a machine. 
+Description:  Battleships game in form of dots, dots are hidden in a 5x5 grid. User has 10 turns and five dots/ships to place.
+ User plays against a machine. 
  Imported play_sound from pygame to set volume, call the download and set delay. 
 Bonus: Sound player
 Date: 11/29/26
@@ -13,7 +14,7 @@ Log: 11/1/2026 Initial version
 
 
 import os
-os.environ["PYGAME_HIDE_SUPPORT_PROMPT"] = "1"   # hides pygame hello message
+os.environ["PYGAME_HIDE_SUPPORT_PROMPT"] = "1"   # hides pygame hello message part of the pygame import
 import random
 import pygame
 
@@ -69,7 +70,7 @@ def play_sound_miss():
 
 def play_sound_shot():
     """
-    Description: Plays the gunshot sound.
+    Description: Plays the gunshot sound
     Parameters none
     Returns: 
     """
@@ -78,20 +79,20 @@ def play_sound_shot():
 
 def print_board(board, revealdots=False):
     """
-    Description: Prints the board. Hides ships unless revealdots is True.
+    Description: Prints the board. Hides ships unless revealdots is true.
     Parameters: board, revealdots
     Returns: 
     """
-    print("   1   2   3   4   5")
+    print("  1   2   3   4   5")
     for i in range(len(board)):
         row = []
         for cell in board[i]:
             if cell == "🚢" and not revealdots:   # hide ships reverses the false
                 cell = " "
-            row.append(f" {cell} ")              #spacing
+            row.append(f" {cell} ")              # spacing
         print(f"{i+1} " + "|".join(row))
         if i < len(board) - 1:                   #no line after last row
-            print("  ---|---|---|---|---")
+            print("---|---|---|---|---")
 
 
 def is_valid_cell(move):
