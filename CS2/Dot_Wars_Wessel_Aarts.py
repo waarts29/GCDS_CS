@@ -1,6 +1,7 @@
 """
 Name: W. Aarts
-Description:  Battleships game in form of dots, no bugs known.
+Description:  Battleships game in form of dots, dots are hidden in a 5x5 grid. User plays against a machine. 
+ Imported play_sound from pygame to set volume, call the download and set delay. 
 Bonus: Sound player
 Date: 11/29/26
 Log: 11/1/2026 Initial version
@@ -20,6 +21,10 @@ pygame.init()
 pygame.mixer.init()
 
 
+#ship = "🚢"
+#Hit = "💥"
+#Miss = "💧"
+
 HIT_SOUND = "explosion_x.wav"
 MISS_SOUND = "splash2.wav"
 SHOT_SOUND = "gunshot_echo.wav"
@@ -27,18 +32,18 @@ SHOT_SOUND = "gunshot_echo.wav"
 numdots = 5                                      
 turns = 10
 user_board = [[" "] * 5 for i in range(5)]       # my ships
-machine_board = [[" "] * 5 for i in range(5)]    # computer's ships, hidden when printed
+machine_board = [[" "] * 5 for i in range(5)]    # computer's ships
 
 
-def play_sound(file):
+def play_sound(file):                                   # imported from pygame
     """
-    Description: Pplays a sound and waits 1 second.
+    Description: plays a sound and waits 1 second.
     Parameters: file, the sound file name
     Returns: 
     """
     if file == "":
         return
-    sfx = pygame.mixer.Sound(file)
+    sfx = pygame.mixer.Sound(file)                     
     sfx.set_volume(0.7)
     sfx.play()
     pygame.time.delay(1000)
@@ -65,7 +70,7 @@ def play_sound_miss():
 def play_sound_shot():
     """
     Description: Plays the gunshot sound.
-    Parameters: none
+    Parameters none
     Returns: 
     """
     play_sound(SHOT_SOUND)
@@ -81,11 +86,11 @@ def print_board(board, revealdots=False):
     for i in range(len(board)):
         row = []
         for cell in board[i]:
-            if cell == "S" and not revealdots:   # hide ships
+            if cell == "🚢" and not revealdots:   # hide ships reverses the false
                 cell = " "
-            row.append(f" {cell} ")
+            row.append(f" {cell} ")              #spacing
         print(f"{i+1} " + "|".join(row))
-        if i < len(board) - 1:                   # no line after last row
+        if i < len(board) - 1:                   #no line after last row
             print("  ---|---|---|---|---")
 
 
@@ -95,7 +100,7 @@ def is_valid_cell(move):
     Parameters: move what the user typed
     Returns: True or false
     """
-    return len(move) == 2 and move[0] in "12345" and move[1] in "12345"
+    return len(move) == 2 and move[0] in "12345" and move[1] in "12345"     # check its two digits, check first digit, check second digit.
 
 
 def placedots_machine(board, numdots, cell):
@@ -104,7 +109,7 @@ def placedots_machine(board, numdots, cell):
     Parameters: board, numdots, cell
     Returns: \
     """
-    dots = [cell] * numdots + [" "] * (25 - numdots)   # ships + empty spots
+    dots = [cell] * numdots + [" "] * (25 - numdots)   # 25 blank - 5 dots, tells how mahy blanks vs how many ships.
     random.shuffle(dots)
     M = 0
     for i in range(5):
@@ -126,7 +131,7 @@ def placedots_user(board, numdots, cell):
         if not is_valid_cell(move):
             print("Invalid spot, try again.")
             continue
-        row = int(move[0]) - 1                   # -1 because lists start at 0
+        row = int(move[0]) - 1                   # -1 because double array starts at 0
         col = int(move[1]) - 1
         if board[row][col] == cell:
             print("You already have a ship there.")
@@ -143,10 +148,10 @@ def get_shot(board):
     """
     while True:
         move = input("Where do you want to shoot (like 23)? ")
-        if not is_valid_cell(move):
+        if not is_valid_cell(move):   
             print("Invalid spot, try again.")
             continue
-        row = int(move[0]) - 1
+        row = int(move[0]) - 1 
         col = int(move[1]) - 1
         if board[row][col] in ("💥", "💧"):
             print("You already shot there.")
@@ -161,7 +166,7 @@ def machine_shot(board):
     Returns: row, col
     """
     while True:
-        row = random.randint(0, 4)
+        row = random.randint(0, 4)  
         col = random.randint(0, 4)
         if board[row][col] not in ("💥", "💧"):
             return row, col
@@ -174,8 +179,8 @@ def fire_shot(board, row, col):
     Returns: "hit" or "miss"
     """
     play_sound_shot()
-    if board[row][col] == "S":
-        board[row][col] = "💥"
+    if board[row][col] == "S ":   
+        board[row][col] = "💥 "        
         return "hit"
     else:
         board[row][col] = "💧"
@@ -230,7 +235,7 @@ def machine_turn():
     """
     row, col = machine_shot(user_board)
     result = fire_shot(user_board, row, col)
-    print(f"Computer shot {row+1}{col+1}:", end=" ")
+    print(f"Computer shot {row+1}{col+1}:", end=" ")    #result same line + brings it to 1,2,3,4,5
     report_result(result)
     return 1 if result == "hit" else 0
 
@@ -260,12 +265,12 @@ def end_game(user_hits, machine_hits):
         print(f"Out of turns! You hit {user_hits}, computer hit {machine_hits}")
 
 
-# main game
-placedots_user(user_board, numdots, "S")
-placedots_machine(machine_board, numdots, "S")
+
+placedots_user(user_board, numdots, "🚢")
+placedots_machine(machine_board, numdots, "🚢")
 user_hits = 0
 machine_hits = 0
-while not is_game_over(turns, user_hits, machine_hits):
+while not is_game_over(turns, user_hits, machine_hits): 
     show_boards(turns)
     user_hits += player_turn()
     if user_hits == numdots:                     # stop so computer doesn't shoot after you win
